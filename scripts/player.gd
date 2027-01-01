@@ -7,7 +7,7 @@ const LOOK_SENSITIVITY := 0.004
 
 var camera_pivot: Node3D
 var camera: Camera3D
-var controls: Control
+var controls
 var camera_yaw := 0.0
 var camera_pitch := -0.22
 var current_npc: StaticBody3D
@@ -131,13 +131,14 @@ func _physics_process(delta: float) -> void:
 	var input_vector := Vector2.ZERO
 	var sprinting := false
 	if controls != null:
-		input_vector = controls.move_vector
-		sprinting = controls.is_sprinting
-		camera_yaw -= controls.camera_delta.x * LOOK_SENSITIVITY
-		camera_pitch = clamp(camera_pitch - controls.camera_delta.y * LOOK_SENSITIVITY, -0.75, 0.12)
-		controls.camera_delta = Vector2.ZERO
-		if controls.interact_requested:
-			controls.interact_requested = false
+		input_vector = controls.get("move_vector")
+		sprinting = bool(controls.get("is_sprinting"))
+		var look_delta: Vector2 = controls.get("camera_delta")
+		camera_yaw -= look_delta.x * LOOK_SENSITIVITY
+		camera_pitch = clamp(camera_pitch - look_delta.y * LOOK_SENSITIVITY, -0.75, 0.12)
+		controls.set("camera_delta", Vector2.ZERO)
+		if bool(controls.get("interact_requested")):
+			controls.set("interact_requested", false)
 			_interact()
 	else:
 		input_vector = Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
