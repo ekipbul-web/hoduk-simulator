@@ -5,6 +5,11 @@ const NPC_SCRIPT := preload("res://scripts/npc.gd")
 const CONTROLS_SCRIPT := preload("res://scripts/mobile_controls.gd")
 
 var dialog_label: Label
+var money_label: Label
+var mission_label: Label
+var player_money := 1000
+var delivery_started := false
+var delivery_completed := false
 
 func _ready() -> void:
 	_setup_environment()
@@ -118,6 +123,26 @@ func _add_parked_car(pos: Vector3, paint: Color) -> void:
 			wheel.rotation_degrees.z = 90
 			add_child(wheel)
 
+func handle_npc_interaction(npc: Node) -> String:
+	var npc_name := str(npc.get("npc_name"))
+	if npc_name == "Nuri Baba":
+		if delivery_completed:
+			return "Nuri Baba: Sağ ol evlat, teslimat işini güzel yaptın."
+		if not delivery_started:
+			delivery_started = true
+			mission_label.text = "GÖREV: Paketi Ece'ye teslim et"
+			return "Nuri Baba: Şu paketi Ece'ye götür. Teslim edince 250 TL senin!"
+		return "Nuri Baba: Paket Ece'de seni bekliyor. Hadi teslim et!"
+	if npc_name == "Ece":
+		if delivery_started and not delivery_completed:
+			delivery_completed = true
+			player_money += 250
+			money_label.text = "₺ " + str(player_money)
+			mission_label.text = "GÖREV TAMAMLANDI: +250 TL"
+			return "Ece: Paket geldi, teşekkürler! Nuri'nin ödülünü hesabına ekledim. +250 TL"
+		return "Ece: Selam! Bir teslimatın mı vardı?"
+	return npc.interact()
+
 func _spawn_people() -> void:
 	var names := ["Murat Abi", "Nuri Baba", "Cemil", "Ece", "Mahalleli"]
 	var lines := [
@@ -141,6 +166,7 @@ func _spawn_player() -> void:
 	player.name = "Player"
 	player.set_script(PLAYER_SCRIPT)
 	player.set("dialog_label", dialog_label)
+	player.set("world_controller", self)
 	player.position = Vector3(0, 1.2, 8)
 	add_child(player)
 
@@ -148,11 +174,23 @@ func _create_hud() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
 	var info := Label.new()
-	info.text = "HÖDÜK MAHALLESİ     GÜN 1     ₺ 1.000"
+	info.text = "HÖDÜK MAHALLESİ     GÜN 1"
 	info.position = Vector2(24, 18)
 	info.add_theme_font_size_override("font_size", 25)
 	info.add_theme_color_override("font_color", Color(1.0, 0.91, 0.69))
 	layer.add_child(info)
+	money_label = Label.new()
+	money_label.text = "₺ 1000"
+	money_label.position = Vector2(24, 54)
+	money_label.add_theme_font_size_override("font_size", 23)
+	money_label.add_theme_color_override("font_color", Color(0.45, 1.0, 0.62))
+	layer.add_child(money_label)
+	mission_label = Label.new()
+	mission_label.text = "GÖREV: Nuri Baba ile konuş"
+	mission_label.position = Vector2(24, 88)
+	mission_label.add_theme_font_size_override("font_size", 18)
+	mission_label.add_theme_color_override("font_color", Color(1.0, 0.82, 0.3))
+	layer.add_child(mission_label)
 
 	var hint := Label.new()
 	hint.text = "GEZ • KEŞFET • KENDİ HİKÂYENİ YAZ"
