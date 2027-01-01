@@ -181,20 +181,20 @@ func _create_hud() -> void:
 	layer.add_child(info)
 	money_label = Label.new()
 	money_label.text = "₺ 1000"
-	money_label.position = Vector2(24, 54)
+	money_label.position = Vector2(24, 86)
 	money_label.add_theme_font_size_override("font_size", 23)
 	money_label.add_theme_color_override("font_color", Color(0.45, 1.0, 0.62))
 	layer.add_child(money_label)
 	mission_label = Label.new()
 	mission_label.text = "GÖREV: Nuri Baba ile konuş"
-	mission_label.position = Vector2(24, 88)
+	mission_label.position = Vector2(24, 154)
 	mission_label.add_theme_font_size_override("font_size", 18)
 	mission_label.add_theme_color_override("font_color", Color(1.0, 0.82, 0.3))
 	layer.add_child(mission_label)
 
 	var hint := Label.new()
 	hint.text = "GEZ • KEŞFET • KENDİ HİKÂYENİ YAZ"
-	hint.position = Vector2(24, 58)
+	hint.position = Vector2(24, 122)
 	hint.add_theme_font_size_override("font_size", 16)
 	hint.add_theme_color_override("font_color", Color(0.91, 0.92, 0.87))
 	layer.add_child(hint)
