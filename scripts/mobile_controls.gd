@@ -3,11 +3,12 @@ extends Control
 var move_vector := Vector2.ZERO
 var camera_delta := Vector2.ZERO
 var is_sprinting := false
+var interact_requested := false
 
 var _move_touch := -1
 var _look_touch := -1
 var _sprint_touch := -1
-var _joystick_position := Vector2.ZERO
+var _interact_touch := -1
 
 func _ready() -> void:
 	add_to_group("mobile_controls")
@@ -20,9 +21,12 @@ func _input(event: InputEvent) -> void:
 			if event.position.x < size.x * 0.43 and event.position.y > size.y * 0.38 and _move_touch == -1:
 				_move_touch = event.index
 				_update_move(event.position)
-			elif event.position.x > size.x - 145 and event.position.y > size.y - 155 and _sprint_touch == -1:
+			elif event.position.x > size.x - 150 and event.position.y > size.y - 155 and _sprint_touch == -1:
 				_sprint_touch = event.index
 				is_sprinting = true
+			elif event.position.x > size.x - 165 and event.position.y > size.y - 300 and event.position.y < size.y - 155 and _interact_touch == -1:
+				_interact_touch = event.index
+				interact_requested = true
 			else:
 				_look_touch = event.index
 		else:
@@ -34,6 +38,8 @@ func _input(event: InputEvent) -> void:
 			if event.index == _sprint_touch:
 				_sprint_touch = -1
 				is_sprinting = false
+			if event.index == _interact_touch:
+				_interact_touch = -1
 			queue_redraw()
 
 	elif event is InputEventScreenDrag:
@@ -58,9 +64,13 @@ func _draw() -> void:
 	draw_circle(knob, 28, Color(0.9, 0.85, 0.72, 0.85))
 	draw_circle(knob, 21, Color(0.12, 0.2, 0.25, 0.95))
 
+	var interact_center := Vector2(size.x - 86, size.y - 220)
+	draw_circle(interact_center, 49, Color(0.05, 0.24, 0.28, 0.78))
+	draw_arc(interact_center, 49, 0, TAU, 48, Color(1.0, 0.78, 0.18), 4.0)
+	draw_string(ThemeDB.fallback_font, interact_center + Vector2(-31, 7), "KONUŞ", HORIZONTAL_ALIGNMENT_CENTER, 62, 16, Color.WHITE)
+
 	var sprint_center := Vector2(size.x - 86, size.y - 90)
 	var sprint_color := Color(1.0, 0.72, 0.12, 0.95) if is_sprinting else Color(0.02, 0.04, 0.06, 0.48)
 	draw_circle(sprint_center, 52, sprint_color)
 	draw_arc(sprint_center, 52, 0, TAU, 48, Color(1.0, 0.91, 0.72), 4.0)
-	if ThemeDB.fallback_font:
-		draw_string(ThemeDB.fallback_font, sprint_center + Vector2(-27, 7), "KOŞ", HORIZONTAL_ALIGNMENT_CENTER, 54, 20, Color.WHITE)
+	draw_string(ThemeDB.fallback_font, sprint_center + Vector2(-27, 7), "KOŞ", HORIZONTAL_ALIGNMENT_CENTER, 54, 20, Color.WHITE)
