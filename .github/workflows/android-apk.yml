@@ -15,9 +15,11 @@ jobs:
     timeout-minutes: 60
     env:
       ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-      ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
       ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
       ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+      GODOT_ANDROID_KEYSTORE_RELEASE_PATH: ${{ runner.temp }}/hoduk-release.jks
+      GODOT_ANDROID_KEYSTORE_RELEASE_USER: ${{ secrets.ANDROID_KEY_ALIAS }}
+      GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
 
     steps:
       - name: Checkout source
@@ -35,26 +37,10 @@ jobs:
           packages: platform-tools platforms;android-35 build-tools;35.0.1 cmake;3.10.2.4988404 ndk;28.2.13676358
 
       - name: Configure release signing (when secrets are available)
-        if: ${{ env.ANDROID_KEYSTORE_BASE64 != '' && env.ANDROID_KEYSTORE_PASSWORD != '' && env.ANDROID_KEY_ALIAS != '' && env.ANDROID_KEY_PASSWORD != '' }}
+        if: ${{ env.ANDROID_KEYSTORE_BASE64 != '' && env.ANDROID_KEY_ALIAS != '' && env.ANDROID_KEY_PASSWORD != '' }}
         run: |
-          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/hoduk-release.jks"
-          python3 - <<'PY'
-          import json, os
-          from pathlib import Path
-          path = Path("export_presets.cfg")
-          data = path.read_text()
-          marker = '[preset.0.options]'
-          entries = {
-              "keystore/release": str(Path(os.environ["RUNNER_TEMP"]) / "hoduk-release.jks"),
-              "keystore/release_user": os.environ["ANDROID_KEY_ALIAS"],
-              "keystore/release_password": os.environ["ANDROID_KEY_PASSWORD"],
-          }
-          lines = "\\n".join(f"{key}={json.dumps(value)}" for key, value in entries.items())
-          if marker not in data:
-              raise SystemExit("Android export preset options section was not found")
-          data = data.replace(marker, marker + "\\n" + lines, 1)
-          path.write_text(data)
-          PY
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$GODOT_ANDROID_KEYSTORE_RELEASE_PATH"
+          chmod 600 "$GODOT_ANDROID_KEYSTORE_RELEASE_PATH"
 
       - name: Export Android APK with Godot 4.8
         uses: firebelley/godot-export@v8.0.0
@@ -65,7 +51,7 @@ jobs:
           relative_export_path: build
           use_preset_export_path: true
           presets_to_export: Android
-          export_debug: ${{ env.ANDROID_KEYSTORE_BASE64 == '' || env.ANDROID_KEYSTORE_PASSWORD == '' || env.ANDROID_KEY_ALIAS == '' || env.ANDROID_KEY_PASSWORD == '' }}
+          export_debug: ${{ env.ANDROID_KEYSTORE_BASE64 == '' || env.ANDROID_KEY_ALIAS == '' || env.ANDROID_KEY_PASSWORD == '' }}
           verbose: true
 
       - name: Upload APK artifact
