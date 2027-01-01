@@ -108,20 +108,42 @@ func _add_lamp(pos: Vector3) -> void:
 	_add_box(pos + Vector3(0, 4.45, 0), Vector3(0.8, 0.18, 0.3), Color(0.92, 0.82, 0.52))
 
 func _add_parked_car(pos: Vector3, paint: Color) -> void:
-	_add_box(pos + Vector3(0, 0.75, 0), Vector3(2.1, 0.8, 4.0), paint)
-	_add_box(pos + Vector3(0, 1.38, -0.15), Vector3(1.75, 0.62, 2.0), Color(0.19, 0.28, 0.34))
-	for x in [-0.95, 0.95]:
-		for z in [-1.25, 1.25]:
+	# More complete compact sedan silhouette with separate body panels,
+	# glass, lights, bumpers, mirrors, wheels and metallic hubs.
+	_add_box(pos + Vector3(0, 0.68, 0), Vector3(2.05, 0.72, 4.25), paint)
+	_add_box(pos + Vector3(0, 1.23, -0.12), Vector3(1.78, 0.68, 2.25), Color(0.12, 0.19, 0.24))
+	_add_box(pos + Vector3(0, 1.59, -0.12), Vector3(1.62, 0.08, 1.95), Color(0.10, 0.16, 0.20))
+	# Front hood and rear boot create a less toy-like profile.
+	_add_box(pos + Vector3(0, 1.02, -1.48), Vector3(1.94, 0.16, 1.05), paint)
+	_add_box(pos + Vector3(0, 1.02, 1.62), Vector3(1.94, 0.16, 0.72), paint)
+	_add_box(pos + Vector3(0, 0.36, -2.12), Vector3(1.92, 0.22, 0.12), Color(0.12, 0.12, 0.13))
+	_add_box(pos + Vector3(0, 0.36, 2.12), Vector3(1.92, 0.22, 0.12), Color(0.12, 0.12, 0.13))
+	for x in [-0.76, 0.76]:
+		_add_box(pos + Vector3(x, 1.0, -2.02), Vector3(0.36, 0.24, 0.08), Color(0.95, 0.86, 0.62))
+		_add_box(pos + Vector3(x, 0.98, 2.14), Vector3(0.34, 0.22, 0.08), Color(0.68, 0.08, 0.06))
+		_add_box(pos + Vector3(x * 1.22, 1.26, -0.92), Vector3(0.24, 0.18, 0.24), paint)
+	for x in [-1.02, 1.02]:
+		for z in [-1.35, 1.35]:
 			var wheel := MeshInstance3D.new()
 			var wheel_mesh := CylinderMesh.new()
-			wheel_mesh.top_radius = 0.36
-			wheel_mesh.bottom_radius = 0.36
-			wheel_mesh.height = 0.2
-			wheel_mesh.material = _material(Color(0.06, 0.06, 0.06))
+			wheel_mesh.top_radius = 0.39
+			wheel_mesh.bottom_radius = 0.39
+			wheel_mesh.height = 0.22
+			wheel_mesh.material = _material(Color(0.035, 0.04, 0.045))
 			wheel.mesh = wheel_mesh
-			wheel.position = pos + Vector3(x, 0.42, z)
+			wheel.position = pos + Vector3(x, 0.43, z)
 			wheel.rotation_degrees.z = 90
 			add_child(wheel)
+			var hub := MeshInstance3D.new()
+			var hub_mesh := CylinderMesh.new()
+			hub_mesh.top_radius = 0.19
+			hub_mesh.bottom_radius = 0.19
+			hub_mesh.height = 0.235
+			hub_mesh.material = _material(Color(0.48, 0.50, 0.52))
+			hub.mesh = hub_mesh
+			hub.position = pos + Vector3(x * 1.01, 0.43, z)
+			hub.rotation_degrees.z = 90
+			add_child(hub)
 
 func handle_npc_interaction(npc: Node) -> String:
 	var npc_name := str(npc.get("npc_name"))
