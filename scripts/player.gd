@@ -12,6 +12,7 @@ var camera_yaw := 0.0
 var camera_pitch := -0.22
 var current_npc: StaticBody3D
 var dialog_label: Label
+var world_controller: Node
 var dialog_time := 0.0
 
 func _ready() -> void:
@@ -116,7 +117,10 @@ func _interact() -> void:
 			dialog_time = 2.0
 		return
 	if dialog_label and current_npc.has_method("interact"):
-		dialog_label.text = current_npc.interact()
+		if world_controller != null and world_controller.has_method("handle_npc_interaction"):
+			dialog_label.text = world_controller.handle_npc_interaction(current_npc)
+		else:
+			dialog_label.text = current_npc.interact()
 		dialog_time = 5.0
 
 func _physics_process(delta: float) -> void:
