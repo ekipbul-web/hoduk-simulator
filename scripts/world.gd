@@ -1,14 +1,17 @@
 extends Node3D
 
 const PLAYER_SCRIPT := preload("res://scripts/player.gd")
+const NPC_SCRIPT := preload("res://scripts/npc.gd")
 const CONTROLS_SCRIPT := preload("res://scripts/mobile_controls.gd")
+
+var dialog_label: Label
 
 func _ready() -> void:
 	_setup_environment()
 	_build_neighborhood()
 	_spawn_people()
-	_spawn_player()
 	_create_hud()
+	_spawn_player()
 
 func _setup_environment() -> void:
 	var world_environment := WorldEnvironment.new()
@@ -116,31 +119,28 @@ func _add_parked_car(pos: Vector3, paint: Color) -> void:
 			add_child(wheel)
 
 func _spawn_people() -> void:
-	for i in range(5):
-		var npc := Node3D.new()
+	var names := ["Murat Abi", "Nuri Baba", "Cemil", "Ece", "Mahalleli"]
+	var lines := [
+		"Mahalleye hoş geldin! Şu sokakta herkes birbirini tanır.",
+		"Evlat, çalışmadan para kazanılmaz. İş ilanlarına göz at.",
+		"Ben Cemil. Şimdilik motorumla paket dağıtıyorum!",
+		"Selam! Mahallede yeni misin? Etrafı keşfet.",
+		"Bugün mahallede hava güzel. Biraz dolaş!"
+	]
+	for i in range(names.size()):
+		var npc := StaticBody3D.new()
+		npc.name = "NPC_" + str(i + 1)
+		npc.set_script(NPC_SCRIPT)
+		npc.npc_name = names[i]
+		npc.dialogue = lines[i]
 		npc.position = Vector3(5.4 + float(i % 2) * 1.0, 0.0, -27.0 + float(i) * 5.0)
-		var body := MeshInstance3D.new()
-		var capsule := CapsuleMesh.new()
-		capsule.radius = 0.34
-		capsule.height = 1.55
-		capsule.material = _material([Color(0.15, 0.38, 0.24), Color(0.65, 0.18, 0.14), Color(0.15, 0.22, 0.42)][i % 3])
-		body.mesh = capsule
-		body.position.y = 0.85
-		npc.add_child(body)
-		var head := MeshInstance3D.new()
-		var sphere := SphereMesh.new()
-		sphere.radius = 0.24
-		sphere.height = 0.48
-		sphere.material = _material(Color(0.72, 0.52, 0.38))
-		head.mesh = sphere
-		head.position.y = 1.72
-		npc.add_child(head)
 		add_child(npc)
 
 func _spawn_player() -> void:
 	var player := CharacterBody3D.new()
 	player.name = "Player"
 	player.set_script(PLAYER_SCRIPT)
+	player.dialog_label = dialog_label
 	player.position = Vector3(0, 1.2, 8)
 	add_child(player)
 
@@ -160,6 +160,21 @@ func _create_hud() -> void:
 	hint.add_theme_font_size_override("font_size", 16)
 	hint.add_theme_color_override("font_color", Color(0.91, 0.92, 0.87))
 	layer.add_child(hint)
+
+	dialog_label = Label.new()
+	dialog_label.anchor_left = 0.2
+	dialog_label.anchor_right = 0.8
+	dialog_label.anchor_top = 0.78
+	dialog_label.anchor_bottom = 0.9
+	dialog_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	dialog_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	dialog_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	dialog_label.add_theme_font_size_override("font_size", 22)
+	dialog_label.add_theme_color_override("font_color", Color(1.0, 0.93, 0.73))
+	dialog_label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.9))
+	dialog_label.add_theme_constant_override("shadow_offset_x", 2)
+	dialog_label.add_theme_constant_override("shadow_offset_y", 2)
+	layer.add_child(dialog_label)
 
 	var controls := Control.new()
 	controls.set_script(CONTROLS_SCRIPT)
