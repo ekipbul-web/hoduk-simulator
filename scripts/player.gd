@@ -10,10 +10,14 @@ var camera: Camera3D
 var controls: Control
 var camera_yaw := 0.0
 var camera_pitch := -0.22
+var current_npc: StaticBody3D
+var dialog_label: Label
+var dialog_time := 0.0
 
 func _ready() -> void:
 	_build_character()
 	_build_camera()
+	_build_interaction_area()
 	controls = get_tree().get_first_node_in_group("mobile_controls")
 
 func _build_character() -> void:
@@ -77,7 +81,50 @@ func _build_camera() -> void:
 	camera.current = true
 	arm.add_child(camera)
 
+func _build_interaction_area() -> void:
+	var area := Area3D.new()
+	area.name = "NPCDetection"
+	area.collision_layer = 0
+	area.collision_mask = 1
+	area.monitoring = true
+	var shape_node := CollisionShape3D.new()
+	var sphere := SphereShape3D.new()
+	sphere.radius = 3.4
+	shape_node.shape = sphere
+	shape_node.position.y = 0.9
+	area.add_child(shape_node)
+	area.body_entered.connect(_on_interaction_body_entered)
+	area.body_exited.connect(_on_interaction_body_exited)
+	add_child(area)
+
+func _on_interaction_body_entered(body: Node3D) -> void:
+	if body.is_in_group("npc"):
+		current_npc = body as StaticBody3D
+
+func _on_interaction_body_exited(body: Node3D) -> void:
+	if body == current_npc:
+		current_npc = null
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_E:
+		_interact()
+
+func _interact() -> void:
+	if current_npc == null or not is_instance_valid(current_npc):
+		if dialog_label:
+			dialog_label.text = "Yakında konuşabileceğin biri yok."
+			dialog_time = 2.0
+		return
+	if dialog_label and current_npc.has_method("interact"):
+		dialog_label.text = current_npc.interact()
+		dialog_time = 5.0
+
 func _physics_process(delta: float) -> void:
+	if dialog_time > 0.0:
+		dialog_time -= delta
+		if dialog_time <= 0.0 and dialog_label:
+			dialog_label.text = ""
+
 	if controls == null or not is_instance_valid(controls):
 		controls = get_tree().get_first_node_in_group("mobile_controls")
 
@@ -89,13 +136,12 @@ func _physics_process(delta: float) -> void:
 		camera_yaw -= controls.camera_delta.x * LOOK_SENSITIVITY
 		camera_pitch = clamp(camera_pitch - controls.camera_delta.y * LOOK_SENSITIVITY, -0.75, 0.12)
 		controls.camera_delta = Vector2.ZERO
+		if controls.interact_requested:
+			controls.interact_requested = false
+			_interact()
 	else:
 		input_vector = Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
 		sprinting = Input.is_key_pressed(KEY_SHIFT)
-		if Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
-			var mouse_delta := Input.get_last_mouse_velocity() * delta
-			camera_yaw -= mouse_delta.x * LOOK_SENSITIVITY
-			camera_pitch = clamp(camera_pitch - mouse_delta.y * LOOK_SENSITIVITY, -0.75, 0.12)
 
 	camera_pivot.global_position = global_position + Vector3(0, 1.45, 0)
 	camera_pivot.rotation.y = camera_yaw
