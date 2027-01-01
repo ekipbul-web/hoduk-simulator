@@ -131,8 +131,8 @@ func _spawn_people() -> void:
 		var npc := StaticBody3D.new()
 		npc.name = "NPC_" + str(i + 1)
 		npc.set_script(NPC_SCRIPT)
-		npc.npc_name = names[i]
-		npc.dialogue = lines[i]
+		npc.set("npc_name", names[i])
+		npc.set("dialogue", lines[i])
 		npc.position = Vector3(5.4 + float(i % 2) * 1.0, 0.0, -27.0 + float(i) * 5.0)
 		add_child(npc)
 
@@ -140,7 +140,7 @@ func _spawn_player() -> void:
 	var player := CharacterBody3D.new()
 	player.name = "Player"
 	player.set_script(PLAYER_SCRIPT)
-	player.dialog_label = dialog_label
+	player.set("dialog_label", dialog_label)
 	player.position = Vector3(0, 1.2, 8)
 	add_child(player)
 
